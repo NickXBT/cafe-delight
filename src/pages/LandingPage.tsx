@@ -89,6 +89,12 @@ export const LandingPage: React.FC = () => {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
+                to="/kitchen/login"
+                className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-500/15 px-6 py-3.5 text-sm font-semibold text-amber-200 hover:bg-amber-500/25 transition"
+              >
+                <ChefHat className="h-4 w-4" /> Kitchen Manager
+              </Link>
+              <Link
                 to="/owner/login"
                 className="inline-flex items-center gap-2 rounded-full border border-cream-100/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-cream-50 hover:bg-white/10 transition"
               >

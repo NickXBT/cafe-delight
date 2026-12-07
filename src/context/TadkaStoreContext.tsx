@@ -39,6 +39,9 @@ interface TadkaStoreContextValue {
   removeCartItem: (tableToken: string, cartLineId: string) => void;
   clearCart: (tableToken: string) => void;
 
+
+
+  
   // Order actions
   placeOrder: (params: {
     tableToken: string;
@@ -48,6 +51,8 @@ interface TadkaStoreContextValue {
     notes?: string;
   }) => Order | null;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  toggleOrderItemPrepared: (orderId: string, itemIndex: number) => void;
+  updateOrderEstimatedMinutes: (orderId: string, minutes: number) => void;
   toggleOrderPriority: (orderId: string) => void;
   markOrderPaymentStatus: (orderId: string, paymentStatus: PaymentStatus) => void;
   simulateIncomingOrder: () => Order;
@@ -340,15 +345,46 @@ export const TadkaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         ),
       }));
       const labelMap: Record<OrderStatus, string> = {
-        received: 'Received',
-        queued: 'Queued for Kitchen',
+        received: 'Moved to New Orders',
+        queued: 'Order Accepted — Ready for Preparation',
         cooking: 'Cooking Started',
-        ready: 'Ready to Serve',
-        served: 'Marked as Served',
+        ready: 'Now Cooked & Ready to Serve',
+        served: 'Order Served & Completed',
       };
       pushToast({
         title: labelMap[status],
-        description: 'Order status updated across all displays.',
+        description: 'Order status updated across Customer, Kitchen & Owner views.',
+        variant: 'info',
+      });
+    },
+    [pushToast],
+  );
+
+  const toggleOrderItemPrepared = useCallback((orderId: string, itemIndex: number) => {
+    const now = new Date().toISOString();
+    setDb((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) => {
+        if (o.id !== orderId) return o;
+        const updatedItems = o.items.map((item, idx) =>
+          idx === itemIndex ? { ...item, isPrepared: !item.isPrepared } : item,
+        );
+        return { ...o, items: updatedItems, updatedAt: now };
+      }),
+    }));
+  }, []);
+
+  const updateOrderEstimatedMinutes = useCallback(
+    (orderId: string, minutes: number) => {
+      const clamped = Math.max(5, Math.min(90, minutes));
+      setDb((prev) => ({
+        ...prev,
+        orders: prev.orders.map((o) =>
+          o.id === orderId ? { ...o, estimatedMinutes: clamped } : o,
+        ),
+      }));
+      pushToast({
+        title: `Prep ETA updated to ${clamped} mins`,
         variant: 'info',
       });
     },
@@ -733,6 +769,8 @@ export const TadkaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       clearCart,
       placeOrder,
       updateOrderStatus,
+      toggleOrderItemPrepared,
+      updateOrderEstimatedMinutes,
       toggleOrderPriority,
       markOrderPaymentStatus,
       simulateIncomingOrder,
@@ -768,6 +806,8 @@ export const TadkaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       clearCart,
       placeOrder,
       updateOrderStatus,
+      toggleOrderItemPrepared,
+      updateOrderEstimatedMinutes,
       toggleOrderPriority,
       markOrderPaymentStatus,
       simulateIncomingOrder,

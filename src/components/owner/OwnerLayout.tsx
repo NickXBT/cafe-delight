@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
-import { ExternalLink, Menu, RotateCcw } from 'lucide-react';
+import { ChefHat, ExternalLink, Menu, RotateCcw } from 'lucide-react';
 import { useTadkaStore } from '../../context/TadkaStoreContext';
 import { OwnerSidebar } from './OwnerSidebar';
 
@@ -48,6 +48,12 @@ export const OwnerLayout: React.FC = () => {
                 Customer Menu <ExternalLink className="h-3.5 w-3.5" />
               </Link>
             )}
+            <Link
+              to="/kitchen/login"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-amber-300/60 bg-amber-50 px-3 py-1.5 text-xs font-bold text-espresso-950 hover:bg-amber-100"
+            >
+              <ChefHat className="h-3.5 w-3.5 text-amber-700" /> Kitchen KDS
+            </Link>
             <Link
               to="/"
               className="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-bold text-charcoal-900 hover:border-forest-800"

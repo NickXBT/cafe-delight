@@ -84,6 +84,7 @@ export interface OrderItem {
   unitPrice: number;
   selectedCustomizations: SelectedCustomization[];
   specialInstructions?: string;
+  isPrepared?: boolean;
 }
 
 export interface Order {
