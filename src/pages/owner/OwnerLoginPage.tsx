@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, BarChart3, Lock, Sparkles } from 'lucide-react';
 import { useTadkaStore } from '../../context/TadkaStoreContext';
 import { TadkaLogo } from '../../components/brand/TadkaLogo';
@@ -7,6 +7,9 @@ import { TadkaLogo } from '../../components/brand/TadkaLogo';
 export const OwnerLoginPage: React.FC = () => {
   const { db, loginOwner } = useTadkaStore();
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo =
+    (location.state as { from?: string } | null)?.from || '/owner';
 
   const [id, setId] = useState('');
   const [password, setPassword] = useState('');
@@ -14,15 +17,15 @@ export const OwnerLoginPage: React.FC = () => {
 
   useEffect(() => {
     if (db.auth.ownerAuthenticated) {
-      navigate('/owner', { replace: true });
+      navigate(redirectTo, { replace: true });
     }
-  }, [db.auth.ownerAuthenticated, navigate]);
+  }, [db.auth.ownerAuthenticated, navigate, redirectTo]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (loginOwner(id, password)) {
-      navigate('/owner');
+      navigate(redirectTo, { replace: true });
     } else {
       setError('Invalid owner credentials. Use owner / owner123');
     }

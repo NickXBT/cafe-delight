@@ -5,7 +5,6 @@ import type {
   TadkaDatabase,
   WeeklyRevenuePoint,
 } from '../types/domain';
-import { generateSecureTableToken } from '../utils/qrTokens';
 
 function minsAgo(minutes: number): string {
   return new Date(Date.now() - minutes * 60_000).toISOString();
@@ -20,7 +19,7 @@ export function createSeedDatabase(): TadkaDatabase {
       id: 'tbl-1',
       restaurantId,
       number: 1,
-      token: generateSecureTableToken(restaurantId, 1),
+      token: 'cd-t01-9k4m2x7p',
       label: 'Table 01',
       capacity: 2,
       zone: 'Window Booth',
@@ -32,7 +31,7 @@ export function createSeedDatabase(): TadkaDatabase {
       id: 'tbl-2',
       restaurantId,
       number: 2,
-      token: generateSecureTableToken(restaurantId, 2),
+      token: 'cd-t02-5n8q3v6r',
       label: 'Table 02',
       capacity: 4,
       zone: 'Main Dining',
@@ -44,7 +43,7 @@ export function createSeedDatabase(): TadkaDatabase {
       id: 'tbl-3',
       restaurantId,
       number: 3,
-      token: generateSecureTableToken(restaurantId, 3),
+      token: 'cd-t03-2w7j9c4t',
       label: 'Table 03',
       capacity: 4,
       zone: 'Main Dining',
@@ -56,7 +55,7 @@ export function createSeedDatabase(): TadkaDatabase {
       id: 'tbl-4',
       restaurantId,
       number: 4,
-      token: generateSecureTableToken(restaurantId, 4),
+      token: 'cd-t04-8p3f6h1z',
       label: 'Table 04',
       capacity: 6,
       zone: 'Garden Patio',
@@ -68,7 +67,7 @@ export function createSeedDatabase(): TadkaDatabase {
       id: 'tbl-5',
       restaurantId,
       number: 5,
-      token: generateSecureTableToken(restaurantId, 5),
+      token: 'cd-t05-4m9x2k5b',
       label: 'Table 05',
       capacity: 2,
       zone: 'Chef Counter',
@@ -80,7 +79,7 @@ export function createSeedDatabase(): TadkaDatabase {
       id: 'tbl-6',
       restaurantId,
       number: 6,
-      token: generateSecureTableToken(restaurantId, 6),
+      token: 'cd-t06-6r2v8n3d',
       label: 'Table 06',
       capacity: 4,
       zone: 'Garden Patio',

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, Navigate, Outlet } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { ExternalLink, Menu, RotateCcw } from 'lucide-react';
 import { useTadkaStore } from '../../context/TadkaStoreContext';
 import { OwnerSidebar } from './OwnerSidebar';
@@ -7,9 +7,10 @@ import { OwnerSidebar } from './OwnerSidebar';
 export const OwnerLayout: React.FC = () => {
   const { db, resetDemoData } = useTadkaStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
 
   if (!db.auth.ownerAuthenticated) {
-    return <Navigate to="/owner/login" replace />;
+    return <Navigate to="/owner/login" state={{ from: location.pathname }} replace />;
   }
 
   return (
