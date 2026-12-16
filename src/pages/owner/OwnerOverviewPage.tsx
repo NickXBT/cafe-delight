@@ -19,7 +19,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useTadkaStore } from '../../context/TadkaStoreContext';
-import { DAILY_REVENUE_SERIES } from '../../services/seedData';
+import { revenueSeries } from '../../services/revenue';
 import { formatClockTime, formatCurrency } from '../../utils/formatters';
 
 export const OwnerOverviewPage: React.FC = () => {
@@ -29,8 +29,8 @@ export const OwnerOverviewPage: React.FC = () => {
     () => db.orders.reduce((sum, o) => sum + o.total, 0),
     [db.orders],
   );
-  const totalRevenue = 42850 + liveOrdersRevenue;
-  const totalOrders = 138 + db.orders.length;
+  const totalRevenue = liveOrdersRevenue;
+  const totalOrders = db.orders.length;
   const occupiedTables = db.tables.filter((t) => t.status === 'occupied').length;
 
   const popularMenuItems = useMemo(() => {
@@ -40,20 +40,20 @@ export const OwnerOverviewPage: React.FC = () => {
         counts.set(i.menuItemId, (counts.get(i.menuItemId) ?? 0) + i.quantity);
       }),
     );
-    return [...db.menuItems]
+    return db.menuItems.filter(item => counts.has(item.id))
       .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0))
       .slice(0, 5)
-      .map((item, idx) => ({
+      .map((item) => ({
         ...item,
-        soldCount: (counts.get(item.id) ?? 0) + (24 - idx * 3),
+        soldCount: (counts.get(item.id) ?? 0),
       }));
   }, [db.menuItems, db.orders]);
 
   const kpis = [
     {
-      label: 'Total Revenue (Today)',
+      label: 'Total order value',
       value: formatCurrency(totalRevenue, db.settings.currencySymbol),
-      trend: '+18.4% vs yesterday',
+      trend: 'All orders',
       icon: IndianRupee,
       accent: 'bg-forest-900 text-amber-300',
     },
@@ -66,8 +66,8 @@ export const OwnerOverviewPage: React.FC = () => {
     },
     {
       label: 'Total Customers',
-      value: String(db.customers.length + 114),
-      trend: '68% repeat cafe guests',
+      value: String(db.customers.length),
+      trend: 'Saved customer profiles',
       icon: Users,
       accent: 'bg-emerald-500/15 text-emerald-800',
     },
@@ -135,7 +135,7 @@ export const OwnerOverviewPage: React.FC = () => {
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h2 className="font-bold text-charcoal-950">Hourly Revenue Curve</h2>
-              <p className="text-xs text-stone-500">Today&apos;s dine-in &amp; takeaway revenue flow</p>
+              <p className="text-xs text-stone-500">Last seven days</p>
             </div>
             <span className="rounded-full bg-forest-900/10 px-3 py-1 text-xs font-bold text-forest-900">
               Live Day
@@ -143,7 +143,7 @@ export const OwnerOverviewPage: React.FC = () => {
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={DAILY_REVENUE_SERIES}>
+              <AreaChart data={revenueSeries(db.orders, 'daily')}>
                 <defs>
                   <linearGradient id="forestGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#184535" stopOpacity={0.32} />
@@ -151,7 +151,7 @@ export const OwnerOverviewPage: React.FC = () => {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#78716c' }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#78716c' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 12, fill: '#78716c' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={{
@@ -179,9 +179,9 @@ export const OwnerOverviewPage: React.FC = () => {
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={DAILY_REVENUE_SERIES}>
+              <BarChart data={revenueSeries(db.orders, 'daily')}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#78716c' }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#78716c' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 12, fill: '#78716c' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   contentStyle={{
@@ -278,7 +278,7 @@ export const OwnerOverviewPage: React.FC = () => {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-charcoal-950">{item.name}</p>
                   <p className="text-xs text-stone-500">
-                    {item.category} • {item.soldCount} orders today
+                    {item.category} • {item.soldCount} units sold
                   </p>
                 </div>
                 <span className="font-mono text-xs font-bold text-forest-900">

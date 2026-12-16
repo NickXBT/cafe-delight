@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChefHat, Lock, Sparkles } from 'lucide-react';
+import { ArrowLeft, ChefHat, Lock } from 'lucide-react';
 import { useTadkaStore } from '../../context/TadkaStoreContext';
 import { TadkaLogo } from '../../components/brand/TadkaLogo';
 
@@ -24,7 +24,7 @@ export const KitchenLoginPage: React.FC = () => {
     if (loginKitchen(id, password)) {
       navigate('/kitchen');
     } else {
-      setError('Invalid kitchen credentials. Use kitchen / kitchen123');
+      setError('Invalid kitchen credentials.');
     }
   };
 
@@ -35,7 +35,7 @@ export const KitchenLoginPage: React.FC = () => {
           to="/"
           className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-cream-100 hover:bg-white/10"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Demo Hub
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to home
         </Link>
         <TadkaLogo variant="light" size="sm" />
       </div>
@@ -94,30 +94,6 @@ export const KitchenLoginPage: React.FC = () => {
             <Lock className="h-4 w-4" /> Enter Kitchen Station
           </button>
         </form>
-
-        <div className="mt-6 rounded-2xl border border-white/10 bg-charcoal-950/70 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-xs">
-              <p className="font-bold text-amber-300 flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5" /> Demo Credentials
-              </p>
-              <p className="mt-1 font-mono text-stone-300">
-                ID: <span className="text-white">kitchen</span> • Pass:{' '}
-                <span className="text-white">kitchen123</span>
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setId('kitchen');
-                setPassword('kitchen123');
-              }}
-              className="shrink-0 rounded-lg border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/25"
-            >
-              Auto-Fill
-            </button>
-          </div>
-        </div>
       </div>
 
       <p className="text-center text-xs text-stone-500">

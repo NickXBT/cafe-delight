@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, BarChart3, Lock, Sparkles } from 'lucide-react';
+import { ArrowLeft, BarChart3, Lock } from 'lucide-react';
 import { useTadkaStore } from '../../context/TadkaStoreContext';
 import { TadkaLogo } from '../../components/brand/TadkaLogo';
 
@@ -27,7 +27,7 @@ export const OwnerLoginPage: React.FC = () => {
     if (loginOwner(id, password)) {
       navigate(redirectTo, { replace: true });
     } else {
-      setError('Invalid owner credentials. Use owner / owner123');
+      setError('Invalid owner credentials.');
     }
   };
 
@@ -38,7 +38,7 @@ export const OwnerLoginPage: React.FC = () => {
           to="/"
           className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-semibold text-charcoal-800 hover:border-forest-800"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Demo Hub
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to home
         </Link>
         <TadkaLogo variant="dark" size="sm" />
       </div>
@@ -97,30 +97,6 @@ export const OwnerLoginPage: React.FC = () => {
             <Lock className="h-4 w-4 text-amber-300" /> Access Owner Dashboard
           </button>
         </form>
-
-        <div className="mt-6 rounded-2xl border border-forest-800/15 bg-forest-900/5 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-xs">
-              <p className="font-bold text-forest-900 flex items-center gap-1">
-                <Sparkles className="h-3.5 w-3.5 text-amber-600" /> Demo Credentials
-              </p>
-              <p className="mt-1 font-mono text-stone-600">
-                ID: <span className="font-bold text-charcoal-950">owner</span> • Pass:{' '}
-                <span className="font-bold text-charcoal-950">owner123</span>
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setId('owner');
-                setPassword('owner123');
-              }}
-              className="shrink-0 rounded-lg bg-forest-900 px-3 py-1.5 text-xs font-bold text-cream-50 hover:bg-forest-800"
-            >
-              Auto-Fill
-            </button>
-          </div>
-        </div>
       </div>
 
       <p className="text-center text-xs text-stone-400">

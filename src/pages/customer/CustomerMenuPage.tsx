@@ -202,7 +202,7 @@ export const CustomerMenuPage: React.FC = () => {
               to="/"
               className="hidden lg:inline-flex items-center rounded-full border border-cream-50/10 px-3 py-2 text-[11px] font-medium text-cream-200/70 hover:text-cream-50"
             >
-              Demo Hub
+              Home
             </Link>
           </nav>
         </header>
@@ -236,7 +236,7 @@ export const CustomerMenuPage: React.FC = () => {
             </h1>
 
             <p className="mx-auto max-w-lg text-base sm:text-lg text-cream-200/85 font-normal leading-relaxed lg:mx-0">
-              {db.settings.tagline} Hand-crafted brioche burgers, wood-fired sourdough, and single-origin roasts delivered straight to your table.
+              {db.settings.tagline}
             </p>
 
             {/* Interactive Layer Inspector Chips (Desktop + Tablet) */}
@@ -461,7 +461,7 @@ export const CustomerMenuPage: React.FC = () => {
         {filteredItems.length === 0 ? (
           <div className="mt-10 rounded-3xl border border-dashed border-stone-300 bg-white p-12 text-center">
             <UtensilsCrossed className="mx-auto h-10 w-10 text-stone-300" />
-            <h3 className="mt-3 text-lg font-bold text-charcoal-950">No matching dishes found</h3>
+            <h3 className="mt-3 text-lg font-bold text-charcoal-950">{db.menuItems.length ? 'No matching dishes found' : 'The menu is currently empty'}</h3>
             <p className="mt-1 text-sm text-stone-500">
               Try clearing your search query or switching category filters.
             </p>

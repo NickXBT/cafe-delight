@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import {
   BellRing,
@@ -12,7 +12,6 @@ import {
   Maximize2,
   Minimize2,
   PackageX,
-  PlusCircle,
   Search,
   Volume2,
   VolumeX,
@@ -63,7 +62,6 @@ export const KitchenDashboardPage: React.FC = () => {
     toggleOrderItemPrepared,
     updateOrderEstimatedMinutes,
     toggleOrderPriority,
-    simulateIncomingOrder,
     resolveWaiterCall,
     toggleMenuItemAvailability,
     logoutKitchen,
@@ -85,6 +83,12 @@ export const KitchenDashboardPage: React.FC = () => {
     const id = window.setInterval(() => setNowClock(new Date()), 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  const previousCount = useRef(db.orders.length);
+  useEffect(() => {
+    if (soundEnabled && db.orders.length > previousCount.current) playChime();
+    previousCount.current = db.orders.length;
+  }, [db.orders.length, soundEnabled]);
 
   const counts = useMemo(() => {
     const map: Record<OrderStatus, number> = {
@@ -171,11 +175,6 @@ export const KitchenDashboardPage: React.FC = () => {
     }
   };
 
-  const handleSimulateOrder = () => {
-    if (soundEnabled) playChime();
-    simulateIncomingOrder();
-    setFilter('active');
-  };
 
   const tabs: { key: FilterTab; label: string; count: number }[] = [
     {
@@ -261,15 +260,6 @@ export const KitchenDashboardPage: React.FC = () => {
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={handleSimulateOrder}
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-gold px-3.5 py-2 text-xs font-extrabold text-espresso-950 shadow-lg hover:bg-amber-warm transition"
-            >
-              <PlusCircle className="h-4 w-4" />
-              <span className="hidden sm:inline">Simulate New Order</span>
-              <span className="sm:hidden">+ Order</span>
-            </button>
 
             <button
               type="button"
@@ -476,7 +466,7 @@ export const KitchenDashboardPage: React.FC = () => {
             <ChefHat className="mx-auto h-12 w-12 text-stone-600" />
             <h2 className="mt-4 text-xl font-bold text-white">No tickets in this queue</h2>
             <p className="mt-1 text-sm text-stone-400">
-              Click &ldquo;Simulate New Order&rdquo; or place an order from a Customer QR menu to watch it arrive live.
+              Orders will appear here when customers place them.
             </p>
           </div>
         ) : (

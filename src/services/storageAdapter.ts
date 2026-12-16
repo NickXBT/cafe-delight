@@ -9,7 +9,6 @@ import { generateSecureTableToken } from '../utils/qrTokens';
 export interface TadkaDataRepository {
   load(seedFactory: () => TadkaDatabase): TadkaDatabase;
   save(data: TadkaDatabase): void;
-  reset(seedFactory: () => TadkaDatabase): TadkaDatabase;
 }
 
 const STORAGE_KEY = 'tadka_table_cafe_delight_v1';
@@ -30,7 +29,7 @@ function migrateTablesAndLinks(
   };
 
   const rawTables =
-    Array.isArray(parsed.tables) && parsed.tables.length > 0
+    Array.isArray(parsed.tables)
       ? parsed.tables
       : fallback.tables;
 
@@ -106,6 +105,28 @@ export class LocalStorageRepository implements TadkaDataRepository {
         customers: Array.isArray(parsed.customers) ? parsed.customers : fallback.customers,
         auth: parsed.auth ?? fallback.auth,
       };
+      if (!(parsed as { cleaned?: boolean }).cleaned) {
+        const oldContact = {
+      address: '42 Courtyard Lane, Indiranagar, Bengaluru 560038',
+      phone: '+91 80 4128 9200',
+      email: 'hello@cafedelight.in',
+      openingHours: '08:30 AM – 11:30 PM (Mon–Sun)',
+      gstNumber: '29AABCC4821K1Z5',
+      wifiPassword: 'Delight@Roast26',
+        };
+        for (const key of Object.keys(oldContact) as (keyof typeof oldContact)[]) {
+          if (db.settings[key] === oldContact[key]) db.settings[key] = '';
+        }
+        db.menuItems = db.menuItems.filter(item => !/^item-([1-9]|1\d|2[0-4])$/.test(item.id));
+        db.customers = db.customers.filter(c => !/^cust-[1-6]$/.test(c.id));
+        db.waiterCalls = db.waiterCalls.filter(c => c.id !== 'wc-1');
+        db.orders = db.orders.filter(o => !/^ord-104[0-6]$/.test(o.id) &&
+          !(o.customerName === 'Walk-in Guest' && o.items[1]?.specialInstructions === 'Table walk-in rush'));
+        for (const t of db.tables) {
+          if (db.orders.some(o => o.tableId === t.id && o.status !== 'served')) continue;
+          if (t.status === 'occupied' || (t.id === 'tbl-6' && t.status === 'reserved')) t.status = 'available';
+        }
+      }
       this.save(db);
       return db;
     } catch {
@@ -117,17 +138,12 @@ export class LocalStorageRepository implements TadkaDataRepository {
 
   save(data: TadkaDatabase): void {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, cleaned: true }));
     } catch {
-      // Ignore storage quota errors in demo mode
+      // Ignore storage quota errors
     }
   }
 
-  reset(seedFactory: () => TadkaDatabase): TadkaDatabase {
-    const fresh = seedFactory();
-    this.save(fresh);
-    return fresh;
-  }
 }
 
 export const tadkaRepository: TadkaDataRepository = new LocalStorageRepository();

@@ -15,11 +15,7 @@ import {
 } from 'recharts';
 import { TrendingUp } from 'lucide-react';
 import { useTadkaStore } from '../../context/TadkaStoreContext';
-import {
-  DAILY_REVENUE_SERIES,
-  MONTHLY_REVENUE_SERIES,
-  WEEKLY_REVENUE_SERIES,
-} from '../../services/seedData';
+import { revenueSeries } from '../../services/revenue';
 import { formatCurrency } from '../../utils/formatters';
 
 type Period = 'daily' | 'weekly' | 'monthly';
@@ -30,27 +26,7 @@ export const OwnerAnalyticsPage: React.FC = () => {
   const { db } = useTadkaStore();
   const [period, setPeriod] = useState<Period>('weekly');
 
-  const chartData = useMemo(() => {
-    if (period === 'daily') {
-      return DAILY_REVENUE_SERIES.map((d) => ({
-        label: d.day,
-        revenue: d.revenue,
-        orders: d.orders,
-      }));
-    }
-    if (period === 'weekly') {
-      return WEEKLY_REVENUE_SERIES.map((w) => ({
-        label: w.week,
-        revenue: w.revenue,
-        orders: w.orders,
-      }));
-    }
-    return MONTHLY_REVENUE_SERIES.map((m) => ({
-      label: m.month,
-      revenue: m.revenue,
-      orders: m.orders,
-    }));
-  }, [period]);
+  const chartData = revenueSeries(db.orders, period);
 
   const paymentBreakdown = useMemo(() => {
     const map = new Map<string, number>();
@@ -120,20 +96,20 @@ export const OwnerAnalyticsPage: React.FC = () => {
             {formatCurrency(avgOrderValue, db.settings.currencySymbol)}
           </p>
           <p className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-forest-800">
-            <TrendingUp className="h-3.5 w-3.5" /> +12.4% with customisations
+            <TrendingUp className="h-3.5 w-3.5" /> All orders
           </p>
         </div>
         <div className="rounded-2xl border border-stone-200 bg-white p-5">
-          <p className="text-xs font-semibold text-stone-500">Monthly Run Rate</p>
+          <p className="text-xs font-semibold text-stone-500">Total order value</p>
           <p className="mt-2 text-2xl font-extrabold text-forest-900">
-            {formatCurrency(2385000, db.settings.currencySymbol)}
+            {formatCurrency(db.orders.reduce((sum, o) => sum + o.total, 0), db.settings.currencySymbol)}
           </p>
-          <p className="mt-1 text-xs text-stone-500">2,810 orders projected this month</p>
+          <p className="mt-1 text-xs text-stone-500">{db.orders.length} orders</p>
         </div>
         <div className="rounded-2xl border border-stone-200 bg-white p-5">
-          <p className="text-xs font-semibold text-stone-500">Peak Service Window</p>
-          <p className="mt-2 text-2xl font-extrabold text-amber-700">7:30 PM – 10:00 PM</p>
-          <p className="mt-1 text-xs text-stone-500">Sat &amp; Sun drive 41% of weekly revenue</p>
+          <p className="text-xs font-semibold text-stone-500">Active orders</p>
+          <p className="mt-2 text-2xl font-extrabold text-amber-700">{db.orders.filter(o => o.status !== 'served').length}</p>
+          <p className="mt-1 text-xs text-stone-500">Awaiting service</p>
         </div>
       </div>
 

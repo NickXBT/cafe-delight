@@ -55,7 +55,6 @@ interface TadkaStoreContextValue {
   updateOrderEstimatedMinutes: (orderId: string, minutes: number) => void;
   toggleOrderPriority: (orderId: string) => void;
   markOrderPaymentStatus: (orderId: string, paymentStatus: PaymentStatus) => void;
-  simulateIncomingOrder: () => Order;
 
   // Waiter calls
   requestWaiter: (tableToken: string, reason: string) => void;
@@ -78,24 +77,25 @@ interface TadkaStoreContextValue {
   // Settings (Owner)
   updateSettings: (patch: Partial<RestaurantSettings>) => void;
 
-  // Auth (Demo)
+  // Auth
   loginOwner: (id: string, password: string) => boolean;
   logoutOwner: () => void;
   loginKitchen: (id: string, password: string) => boolean;
   logoutKitchen: () => void;
 
-  // Demo reset
-  resetDemoData: () => void;
 }
 
 const CART_STORAGE_KEY = 'tadka_table_carts_v1';
 
 const TadkaStoreContext = createContext<TadkaStoreContextValue | null>(null);
 
-function loadCarts(): Record<string, CartItem[]> {
+function loadCarts(db: TadkaDatabase): Record<string, CartItem[]> {
   try {
     const raw = window.localStorage.getItem(CART_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, CartItem[]>) : {};
+    const carts = JSON.parse(raw ?? '{}') as Record<string, CartItem[]>;
+    const ids = new Set(db.menuItems.map(item => item.id));
+    for (const key of Object.keys(carts)) carts[key] = carts[key].filter(line => ids.has(line.menuItemId));
+    return carts;
   } catch {
     return {};
   }
@@ -103,7 +103,7 @@ function loadCarts(): Record<string, CartItem[]> {
 
 export const TadkaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [db, setDb] = useState<TadkaDatabase>(() => tadkaRepository.load(createSeedDatabase));
-  const [cartsByTable, setCartsByTable] = useState<Record<string, CartItem[]>>(() => loadCarts());
+  const [cartsByTable, setCartsByTable] = useState<Record<string, CartItem[]>>(() => loadCarts(db));
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const pushToast = useCallback((toast: Omit<ToastMessage, 'id'>) => {
@@ -289,7 +289,7 @@ export const TadkaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         db.orders.reduce((max, o) => {
           const parsed = Number(o.orderNumber.replace(/\D/g, ''));
           return Number.isFinite(parsed) && parsed > max ? parsed : max;
-        }, 1046) + 1;
+        }, 0) + 1;
 
       const now = new Date().toISOString();
       const newOrder: Order = {
@@ -416,81 +416,6 @@ export const TadkaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     [pushToast],
   );
 
-  const simulateIncomingOrder = useCallback((): Order => {
-    const availableItems = db.menuItems.filter((m) => m.available);
-    const pick1 = availableItems[Math.floor(Math.random() * availableItems.length)] ?? db.menuItems[0];
-    const pick2 =
-      availableItems[Math.floor(Math.random() * availableItems.length)] ??
-      db.menuItems[db.menuItems.length - 1];
-    const randomTable = db.tables[Math.floor(Math.random() * db.tables.length)] ?? db.tables[0];
-
-    const nextNum =
-      db.orders.reduce((max, o) => {
-        const parsed = Number(o.orderNumber.replace(/\D/g, ''));
-        return Number.isFinite(parsed) && parsed > max ? parsed : max;
-      }, 1046) + 1;
-
-    const items = [
-      {
-        menuItemId: pick1.id,
-        name: pick1.name,
-        quantity: 1,
-        unitPrice: pick1.price,
-        selectedCustomizations: [],
-      },
-      {
-        menuItemId: pick2.id,
-        name: pick2.name,
-        quantity: 2,
-        unitPrice: pick2.price,
-        selectedCustomizations: [],
-        specialInstructions: 'Table walk-in rush',
-      },
-    ];
-    const subtotal = items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
-    const taxAmount = Math.round((subtotal * db.settings.taxRatePercent) / 100);
-    const total = subtotal + taxAmount;
-    const now = new Date().toISOString();
-
-    const simulated: Order = {
-      id: `ord-${nextNum}-${Date.now()}`,
-      restaurantId: db.settings.restaurantId,
-      orderNumber: `CD-${nextNum}`,
-      tableId: randomTable.id,
-      tableNumber: randomTable.number,
-      tableToken: randomTable.token,
-      customerName: 'Walk-in Guest',
-      orderType: 'Dine-In',
-      status: 'received',
-      priority: Math.random() > 0.5 ? 'rush' : 'normal',
-      items,
-      subtotal,
-      taxAmount,
-      discountAmount: 0,
-      total,
-      paymentMethod: 'UPI',
-      paymentStatus: 'Paid',
-      createdAt: now,
-      updatedAt: now,
-      estimatedMinutes: 14,
-    };
-
-    setDb((prev) => ({
-      ...prev,
-      orders: [simulated, ...prev.orders],
-      tables: prev.tables.map((t) =>
-        t.token === randomTable.token ? { ...t, status: 'occupied' } : t,
-      ),
-    }));
-
-    pushToast({
-      title: `New Order ${simulated.orderNumber} — Table ${simulated.tableNumber}`,
-      description: `${pick1.name} & ${pick2.name}`,
-      variant: 'warning',
-    });
-
-    return simulated;
-  }, [db.menuItems, db.orders, db.settings.restaurantId, db.settings.taxRatePercent, db.tables, pushToast]);
 
   const requestWaiter = useCallback(
     (tableToken: string, reason: string) => {
@@ -743,17 +668,6 @@ export const TadkaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }));
   }, []);
 
-  const resetDemoData = useCallback(() => {
-    const fresh = tadkaRepository.reset(createSeedDatabase);
-    setDb(fresh);
-    setCartsByTable({});
-    window.localStorage.removeItem(CART_STORAGE_KEY);
-    pushToast({
-      title: 'Demo Environment Reset',
-      description: 'Restored fresh Cafe Delight menu, tables, and sample orders.',
-      variant: 'info',
-    });
-  }, [pushToast]);
 
   const value = useMemo<TadkaStoreContextValue>(
     () => ({
@@ -773,7 +687,6 @@ export const TadkaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       updateOrderEstimatedMinutes,
       toggleOrderPriority,
       markOrderPaymentStatus,
-      simulateIncomingOrder,
       requestWaiter,
       resolveWaiterCall,
       addMenuItem,
@@ -791,7 +704,6 @@ export const TadkaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       logoutOwner,
       loginKitchen,
       logoutKitchen,
-      resetDemoData,
     }),
     [
       db,
@@ -810,7 +722,6 @@ export const TadkaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       updateOrderEstimatedMinutes,
       toggleOrderPriority,
       markOrderPaymentStatus,
-      simulateIncomingOrder,
       requestWaiter,
       resolveWaiterCall,
       addMenuItem,
@@ -828,7 +739,6 @@ export const TadkaStoreProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       logoutOwner,
       loginKitchen,
       logoutKitchen,
-      resetDemoData,
     ],
   );
 
